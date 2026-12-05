@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Ice Cream Stall Accounts",
+  "short_name": "Ice Cream",
+  "description": "ఐస్‌క్రీమ్ స్టాల్ అమ్మకాలు, స్టాక్, ఖర్చులు, లాభాల లెక్కలు",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f3ff",
+  "theme_color": "#6d28d9",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6d28d9">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Ice Cream Stall Accounts</title>
+<style>
+:root{--p:#6d28d9;--bg:#f5f3ff;--ink:#211b35;--muted:#716b80;--line:#e8e2f2;--good:#087f5b;--bad:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Telugu",sans-serif}
+header{background:linear-gradient(120deg,#5b21b6,#9333ea);color:white;padding:20px 16px 18px;border-radius:0 0 22px 22px}
+h1{font-size:22px;margin:0 0 4px}.sub{opacity:.9;font-size:13px}
+main{max-width:850px;margin:auto;padding:14px}
+nav{display:flex;gap:7px;overflow:auto;padding:2px 0 12px}
+nav button{white-space:nowrap;border:0;border-radius:20px;padding:10px 14px;background:#e9ddff;color:#4c1d95;font-weight:700}
+nav button.active{background:var(--p);color:white}
+.panel{display:none}.panel.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.card,.box{background:white;border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:10px}
+.metric small{color:var(--muted);display:block}.metric strong{font-size:21px;display:block;margin-top:5px}
+h2{font-size:17px;margin:8px 0 12px}
+label{font-size:13px;color:#514a61;display:block;margin:9px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #d9d1e7;border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button.primary,.action{border:0;background:var(--p);color:white;border-radius:10px;padding:12px 15px;font-weight:700;width:100%;margin-top:12px;font-size:15px}
+button.secondary{background:#eee8f8;color:#4c1d95;border:0;border-radius:9px;padding:10px;font-weight:650}
+button.danger{background:#fff0ef;color:#a5281d;border:0;border-radius:9px;padding:9px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.good{color:var(--good)}.bad{color:var(--bad)}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}.empty{text-align:center;color:var(--muted);padding:18px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+@media(min-width:650px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+</style>
+</head>
+<body>
+<header><h1>🍦 ఐస్‌క్రీమ్ స్టాల్ లెక్కలు</h1><div class="sub">రోజువారీ అమ్మకాలు • స్టాక్ • ఖర్చులు • లాభం</div></header>
+<main>
+<nav id="nav">
+<button class="active" data-tab="home">హోమ్</button><button data-tab="sale">అమ్మకాలు</button><button data-tab="stock">స్టాక్</button><button data-tab="expense">ఖర్చులు</button><button data-tab="report">రిపోర్ట్</button><button data-tab="settings">సెట్టింగ్స్</button>
+</nav>
+<section id="home" class="panel active">
+<div class="cards">
+<div class="card metric"><small>ఈ రోజు అమ్మకాలు</small><strong id="todaySales">₹0</strong></div>
+<div class="card metric"><small>ఈ రోజు ఖర్చులు</small><strong id="todayExpense">₹0</strong></div>
+<div class="card metric"><small>ఈ రోజు అంచనా లాభం</small><strong id="todayProfit">₹0</strong></div>
+<div class="card metric"><small>మిగిలిన ఐస్‌క్రీమ్</small><strong id="stockTotal">0 L</strong></div>
+</div>
+<div class="box"><h2>ఈ రోజు లెక్క</h2><div id="todaySummary" class="note">ఇంకా ఎంట్రీలు లేవు.</div></div>
+<div class="box"><h2>తక్కువ స్టాక్ హెచ్చరిక</h2><div id="lowStock" class="note">స్టాక్ వివరాలు ఇక్కడ కనిపిస్తాయి.</div></div>
+</section>
+<section id="sale" class="panel">
+<div class="box"><h2>కొత్త అమ్మకం నమోదు</h2>
+<div class="formgrid">
+<div><label>తేదీ</label><input type="date" id="saleDate"></div>
+<div><label>ఫ్లేవర్</label><select id="saleFlavor"></select></div>
+<div><label>ఎన్ని కప్పులు / కోన్స్?</label><input type="number" id="saleQty" min="1" value="1"></div>
+<div><label>ఒక్క కప్పు అమ్మకం ధర (₹)</label><input type="number" id="salePrice" min="0" step=".5" placeholder="ఉదా: 30"></div>
+</div>
+<div class="note" id="saleHint">40 సర్వింగ్స్ = 4 లీటర్ల టబ్ (మీరు మార్చుకోవచ్చు).</div>
+<button class="primary" id="addSale">అమ్మకం సేవ్ చేయి</button></div>
+<div class="box"><h2>అమ్మకాల చరిత్ర</h2><div id="salesList"></div></div>
+</section>
+<section id="stock" class="panel">
+<div class="box"><h2>కొత్త స్టాక్ కొనుగోలు</h2>
+<div class="formgrid">
+<div><label>తేదీ</label><input type="date" id="stockDate"></div>
+<div><label>ఫ్లేవర్</label><select id="stockFlavor"></select></div>
+<div><label>ఎన్ని 4 లీటర్ టబ్‌లు?</label><input type="number" id="stockTubs" min="0.25" step=".25" value="1"></div>
+<div><label>ఒక్క టబ్ కొనుగోలు ధర (₹)</label><input type="number" id="stockCost" min="0" step="1"></div>
+</div>
+<button class="primary" id="addStock">స్టాక్ సేవ్ చేయి</button></div>
+<div class="box"><h2>ప్రస్తుత స్టాక్</h2><div id="stockList"></div><p class="note">అమ్మకాలు నమోదు చేసినప్పుడు సంబంధిత ఫ్లేవర్ స్టాక్ ఆటోమేటిక్‌గా తగ్గుతుంది.</p></div>
+</section>
+<section id="expense" class="panel">
+<div class="box"><h2>ఖర్చు నమోదు</h2>
+<div class="formgrid">
+<div><label>తేదీ</label><input type="date" id="expenseDate"></div>
+<div><label>ఖర్చు పేరు</label><input id="expenseName" placeholder="ఉదా: కోన్స్ / కప్పులు / అద్దె"></div>
+<div><label>మొత్తం (₹)</label><input type="number" id="expenseAmount" min="0" step=".5"></div>
+<div><label>వివరాలు (ఐచ్ఛికం)</label><input id="expenseNote" placeholder="చిన్న వివరణ"></div>
+</div>
+<button class="primary" id="addExpense">ఖర్చు సేవ్ చేయి</button></div>
+<div class="box"><h2>ఖర్చుల చరిత్ర</h2><div id="expenseList"></div></div>
+</section>
+<section id="report" class="panel">
+<div class="box"><h2>రిపోర్ట్</h2><label>ఏ తేదీ లెక్క చూడాలి?</label><input type="date" id="reportDate">
+<div id="reportResult"></div><button class="secondary" id="exportCsv">ఈ రోజు రిపోర్ట్ CSV డౌన్‌లోడ్</button></div>
+<div class="box"><h2>డేటా బ్యాకప్</h2><div class="actions"><button class="secondary" id="backup">బ్యాకప్ తీసుకో</button><button class="secondary" id="restoreBtn">బ్యాకప్ తిరిగి పెట్టు</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div><p class="note">మీ లెక్కలు ఈ ఫోన్‌లోనే సేవ్ అవుతాయి. ఫోన్ డేటా క్లియర్ చేసే ముందు బ్యాకప్ తీసుకోండి.</p></div>
+</section>
+<section id="settings" class="panel">
+<div class="box"><h2>ఫ్లేవర్ ధరలు మార్చుకోండి</h2><p class="note">ప్రస్తుతం తెలిసిన 4 లీటర్ టబ్ ధరలు ముందుగానే పెట్టాను. మీ బిల్లు ప్రకారం మార్చవచ్చు.</p><div id="flavorSettings"></div><label>ఒక 4L టబ్ నుంచి వచ్చే కప్పులు / కోన్స్</label><input type="number" id="servings" min="1" value="40"><button class="primary" id="saveSettings">సెట్టింగ్స్ సేవ్ చేయి</button></div>
+<div class="box"><h2>డేటా నిర్వహణ</h2><button class="danger" id="clearData">అన్ని లెక్కలు తొలగించు</button><p class="note">ఈ బటన్ నొక్కితే అమ్మకాలు, స్టాక్, ఖర్చుల ఎంట్రీలు తొలగిపోతాయి. ముందుగా బ్యాకప్ తీసుకోండి.</p></div>
+</section>
+</main>
+<script>
+const defaults=[["వెనిల్లా",310],["స్ట్రాబెర్రీ",310],["బటర్ స్కాచ్",395],["చాక్లెట్",445],["టుట్టీ ఫ్రూటీ",290],["మ్యాంగో",395],["కేసర్ పిస్తా",395]];
+const blank=()=>({flavors:defaults.map(x=>({name:x[0],cost:x[1],tubs:0})),servings:40,sales:[],expenses:[],purchases:[]});
+let db;try{db=JSON.parse(localStorage.getItem("iceStallAccounts"))||blank()}catch(e){db=blank()}
+if(!db.flavors)db=blank(); if(!db.purchases)db.purchases=[];
+const save=()=>{localStorage.setItem("iceStallAccounts",JSON.stringify(db));render()};
+const money=n=>"₹"+(Number(n)||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+["saleDate","stockDate","expenseDate","reportDate"].forEach(id=>document.getElementById(id).value=today());
+function fillFlavors(){["saleFlavor","stockFlavor"].forEach(id=>{let el=document.getElementById(id);el.innerHTML=db.flavors.map((f,i)=>`<option value="${i}">${f.name}</option>`).join("")});}
+function render(){
+ fillFlavors();
+ let d=today(), ss=db.sales.filter(x=>x.date===d), ee=db.expenses.filter(x=>x.date===d);
+ let revenue=ss.reduce((a,x)=>a+x.qty*x.price,0), cogs=ss.reduce((a,x)=>a+x.qty*x.costPer,0), exp=ee.reduce((a,x)=>a+x.amount,0);
+ document.getElementById("todaySales").textContent=money(revenue);
+ document.getElementById("todayExpense").textContent=money(exp);
+ document.getElementById("todayProfit").textContent=money(revenue-cogs-exp);
+ let litres=db.flavors.reduce((a,f)=>a+f.tubs*4,0);
+ document.getElementById("stockTotal").textContent=litres.toFixed(2)+" L";
+ document.getElementById("todaySummary").innerHTML=`అమ్మకాలు: ${ss.reduce((a,x)=>a+x.qty,0)} కప్పులు<br>అమ్మకాల మొత్తం: ${money(revenue)}<br>ఐస్‌క్రీమ్ ఖర్చు అంచనా: ${money(cogs)}<br>ఇతర ఖర్చులు: ${money(exp)}<br><b>నికర అంచనా: ${money(revenue-cogs-exp)}</b>`;
+ document.getElementById("lowStock").innerHTML=db.flavors.filter(f=>f.tubs<.5).map(f=>`${f.name}: ${f.tubs.toFixed(2)} టబ్`).join("<br>")||"ప్రస్తుతం ఏ ఫ్లేవర్ కూడా ½ టబ్ కంటే తక్కువ లేదు.";
+ document.getElementById("stockList").innerHTML=db.flavors.map(f=>`<div class="item"><span>${f.name}<br><small class="note">${money(f.cost)} / 4L టబ్</small></span><b>${f.tubs.toFixed(2)} టబ్ (${(f.tubs*4).toFixed(1)} L)</b></div>`).join("");
+ document.getElementById("salesList").innerHTML=historyList(db.sales,x=>`${x.flavor} • ${x.qty} కప్పులు × ${money(x.price)} = <b>${money(x.qty*x.price)}</b>`);
+ document.getElementById("expenseList").innerHTML=historyList(db.expenses,x=>`${x.name} • <b>${money(x.amount)}</b>`);
+ document.getElementById("flavorSettings").innerHTML=db.flavors.map((f,i)=>`<div class="row"><div><label>${f.name} టబ్ ధర (₹)</label><input type="number" id="flavorCost${i}" value="${f.cost}"></div><div><label>ప్రస్తుత స్టాక్ (టబ్‌లు)</label><input type="number" value="${f.tubs}" disabled></div></div>`).join("");
+ updateReport();
+}
+function historyList(arr,fn){if(!arr.length)return '<div class="empty">ఇంకా ఎంట్రీలు లేవు</div>';return arr.slice().reverse().slice(0,30).map(x=>`<div class="item"><span>${x.date}<br>${fn(x)}</span><button class="danger" onclick="removeEntry('${x.id}','${arr===db.sales?'sales':'expenses'}')">తొలగించు</button></div>`).join("")}
+window.removeEntry=(id,type)=>{if(!confirm("ఈ ఎంట్రీ తొలగించాలా?"))return;if(type==="sales"){let x=db.sales.find(z=>z.id===id);if(x){let f=db.flavors.find(z=>z.name===x.flavor);if(f)f.tubs+=x.qty/db.servings}}db[type]=db[type].filter(x=>x.id!==id);save()};
+document.getElementById("addSale").onclick=()=>{let i=+saleFlavor.value,f=db.flavors[i],qty=+saleQty.value,price=+salePrice.value,date=saleDate.value;if(!date||qty<=0||price<0||!Number.isFinite(price))return alert("తేదీ, కప్పుల సంఖ్య, ధర సరిగా నమోదు చేయండి.");if(f.tubs<qty/db.servings)return alert("ఈ ఫ్లేవర్ స్టాక్ సరిపోదు. ముందుగా స్టాక్ కొనుగోలు నమోదు చేయండి.");db.sales.push({id:crypto.randomUUID(),date,flavor:f.name,qty,price,costPer:f.cost/db.servings});f.tubs-=qty/db.servings;save();saleQty.value=1;alert("అమ్మకం సేవ్ అయింది")};
+document.getElementById("addStock").onclick=()=>{let f=db.flavors[+stockFlavor.value],t=+stockTubs.value,c=+stockCost.value;if(t<=0||c<0)return alert("టబ్‌లు, ధర సరిగా ఇవ్వండి.");f.tubs+=t;f.cost=c;db.purchases.push({date:stockDate.value,flavor:f.name,tubs:t,cost:c});save();alert("స్టాక్ సేవ్ అయింది")};
+document.getElementById("addExpense").onclick=()=>{let name=expenseName.value.trim(),amount=+expenseAmount.value;if(!name||amount<=0)return alert("ఖర్చు పేరు, మొత్తం ఇవ్వండి.");db.expenses.push({id:crypto.randomUUID(),date:expenseDate.value,name,amount,note:expenseNote.value});save();expenseName.value="";expenseAmount.value="";expenseNote.value="";alert("ఖర్చు సేవ్ అయింది")};
+function updateReport(){let d=reportDate.value||today(),s=db.sales.filter(x=>x.date===d),e=db.expenses.filter(x=>x.date===d),rev=s.reduce((a,x)=>a+x.qty*x.price,0),cost=s.reduce((a,x)=>a+x.qty*x.costPer,0),ex=e.reduce((a,x)=>a+x.amount,0);document.getElementById("reportResult").innerHTML=`<p>మొత్తం కప్పులు: <b>${s.reduce((a,x)=>a+x.qty,0)}</b></p><p>అమ్మకాలు: <b>${money(rev)}</b></p><p>ఐస్‌క్రీమ్ ఖర్చు అంచనా: <b>${money(cost)}</b></p><p>ఇతర ఖర్చులు: <b>${money(ex)}</b></p><p class="${rev-cost-ex>=0?'good':'bad'}">అంచనా నికర లాభం / నష్టం: <b>${money(rev-cost-ex)}</b></p>`}
+reportDate.onchange=updateReport;
+document.getElementById("saveSettings").onclick=()=>{db.flavors.forEach((f,i)=>{let v=+document.getElementById("flavorCost"+i).value;if(v>=0)f.cost=v});db.servings=Math.max(1,+servings.value||40);save();alert("సెట్టింగ్స్ సేవ్ అయ్యాయి")};
+document.getElementById("backup").onclick=()=>{let b=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="icecream-stall-backup.json";a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("restoreBtn").onclick=()=>restoreFile.click();
+restoreFile.onchange=async()=>{try{let x=JSON.parse(await restoreFile.files[0].text());if(!x.flavors||!x.sales||!x.expenses)throw 0;if(confirm("ప్రస్తుత లెక్కల స్థానంలో బ్యాకప్ పెట్టాలా?")){db=x;save();alert("బ్యాకప్ తిరిగి వచ్చింది")}}catch(e){alert("ఈ బ్యాకప్ ఫైల్ సరైనది కాదు")}};
+document.getElementById("exportCsv").onclick=()=>{let d=reportDate.value||today(),rows=[["రకం","తేదీ","వివరం","పరిమాణం","మొత్తం"]];db.sales.filter(x=>x.date===d).forEach(x=>rows.push(["అమ్మకం",x.date,x.flavor,x.qty,x.qty*x.price]));db.expenses.filter(x=>x.date===d).forEach(x=>rows.push(["ఖర్చు",x.date,x.name,"",x.amount]));let csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`icecream-report-${d}.csv`;a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("clearData").onclick=()=>{if(confirm("అన్ని అమ్మకాలు, స్టాక్, ఖర్చులు పూర్తిగా తొలగించాలా?")){db=blank();save();alert("లెక్కలు క్లియర్ అయ్యాయి")}};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")});
+render();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body></html>
